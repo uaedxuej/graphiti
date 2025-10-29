@@ -84,7 +84,7 @@ async def add_memory(content: str, memory_type: str = "text"):
 async def search_knowledge(query: str, max_results: int = 5):
     """Search the knowledge graph"""
     graphiti = get_graphiti()
-    results = await graphiti.search(query, limit=max_results)
+    results = await graphiti.search(query, num_results=max_results)
     return results
 
 
