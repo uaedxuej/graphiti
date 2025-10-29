@@ -16,6 +16,17 @@ from graphiti_core.nodes import EpisodeType
 # Load environment variables
 load_dotenv()
 
+
+def run_async(coro):
+    """Helper function to run async code in Streamlit"""
+    try:
+        loop = asyncio.get_event_loop()
+    except RuntimeError:
+        loop = asyncio.new_event_loop()
+        asyncio.set_event_loop(loop)
+
+    return loop.run_until_complete(coro)
+
 # Page configuration
 st.set_page_config(
     page_title="Personal Knowledge Graph Chat",
@@ -100,7 +111,7 @@ def main():
         if st.button("🔧 Initialize Database", help="Set up database indices (run once)"):
             with st.spinner("Initializing database..."):
                 try:
-                    asyncio.run(initialize_graph())
+                    run_async(initialize_graph())
                     st.success("Database initialized successfully!")
                 except Exception as e:
                     st.error(f"Error initializing database: {e}")
@@ -172,10 +183,10 @@ def main():
                 with st.spinner("Thinking..."):
                     try:
                         # Search for relevant knowledge
-                        search_results = asyncio.run(search_knowledge(prompt, max_results))
+                        search_results = run_async(search_knowledge(prompt, max_results))
 
                         # Store the new memory
-                        asyncio.run(add_memory(prompt))
+                        run_async(add_memory(prompt))
 
                         # Prepare response
                         if search_results:
@@ -228,7 +239,7 @@ def main():
             if submit_memory and memory_content:
                 with st.spinner("Storing memory..."):
                     try:
-                        asyncio.run(add_memory(memory_content))
+                        run_async(add_memory(memory_content))
                         st.success("Memory stored successfully!")
                     except Exception as e:
                         st.error(f"Error storing memory: {e}")
@@ -244,7 +255,7 @@ def main():
             if submit_search and search_query:
                 with st.spinner("Searching..."):
                     try:
-                        results = asyncio.run(search_knowledge(search_query, max_results))
+                        results = run_async(search_knowledge(search_query, max_results))
 
                         if results:
                             st.success(f"Found {len(results)} results")
